@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Board Automation</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131c2f;
+      --accent: #4dd0e1;
+      --accent-2: #a78bfa;
+      --text: #e8f1ff;
+      --muted: #93a5c3;
+      --glow: 0 0 12px rgba(77, 208, 225, 0.55), 0 0 28px rgba(167, 139, 250, 0.3);
+      --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(167, 139, 250, 0.12), transparent 35%),
+                  radial-gradient(circle at 80% 0%, rgba(77, 208, 225, 0.12), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 18, 32, 0.7);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #0b1220;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: var(--glow);
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-shadow: var(--glow);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 32px auto 64px;
+      padding: 0 20px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--card-shadow);
+      display: grid;
+      gap: 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    /* Toggle */
+    .toggle {
+      position: relative;
+      width: 64px;
+      height: 32px;
+    }
+    .toggle input { display: none; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #24324c;
+      border-radius: 32px;
+      transition: 0.2s ease;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 24px;
+      width: 24px;
+      left: 5px;
+      top: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 50%;
+      transition: 0.2s ease;
+      box-shadow: var(--glow);
+    }
+    input:checked + .slider {
+      background: rgba(77, 208, 225, 0.2);
+      box-shadow: 0 0 0 1px rgba(77, 208, 225, 0.35);
+    }
+    input:checked + .slider:before { transform: translateX(30px); }
+
+    /* Slider */
+    .fan-control { display: grid; gap: 12px; }
+    .range-wrap { position: relative; }
+    .range-wrap input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 12px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(77, 208, 225, 0.25), rgba(167, 139, 250, 0.25));
+      outline: none;
+    }
+    .range-wrap input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: var(--glow);
+      cursor: pointer;
+      border: 2px solid #0b1220;
+    }
+    .range-wrap input[type=range]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: var(--glow);
+      cursor: pointer;
+      border: 2px solid #0b1220;
+    }
+    .ticks {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      min-width: 120px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff6b6b;
+      box-shadow: 0 0 0 6px rgba(255, 107, 107, 0.12);
+      transition: 0.2s ease;
+    }
+
+    .dot.on {
+      background: #4dd0e1;
+      box-shadow: 0 0 0 6px rgba(77, 208, 225, 0.18);
+    }
+
+    .actions { display: flex; align-items: center; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo">AP</div>
+      <div class="title">Smart Board Automation</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Control your board</h1>
+      <p>Dual-channel control for light and fan with responsive UI, ready to hook into your ESP32 endpoints.</p>
+    </section>
+
+    <section class="cards">
+      <article class="card" id="light-card">
+        <h2>Light</h2>
+        <div class="muted">Channel 1 relay control</div>
+        <div class="actions">
+          <label class="toggle">
+            <input type="checkbox" id="light-toggle">
+            <span class="slider"></span>
+          </label>
+          <div class="status" id="light-status">
+            <span class="dot" id="light-dot"></span>
+            <span id="light-label">Off</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="fan-card">
+        <h2>Fan</h2>
+        <div class="muted">Channel 2 relay with 0-5 speed steps</div>
+        <div class="actions">
+          <label class="toggle">
+            <input type="checkbox" id="fan-toggle">
+            <span class="slider"></span>
+          </label>
+          <div class="status" id="fan-status">
+            <span class="dot" id="fan-dot"></span>
+            <span id="fan-label">Off</span>
+          </div>
+        </div>
+        <div class="fan-control">
+          <div class="range-wrap">
+            <input type="range" id="fan-speed" min="0" max="5" step="1" value="0">
+            <div class="ticks">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+            </div>
+          </div>
+          <div class="muted">Use the slider to set fan speed (0-5).</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const lightToggle = document.getElementById('light-toggle');
+    const fanToggle = document.getElementById('fan-toggle');
+    const fanSpeed = document.getElementById('fan-speed');
+
+    const lightDot = document.getElementById('light-dot');
+    const fanDot = document.getElementById('fan-dot');
+    const lightLabel = document.getElementById('light-label');
+    const fanLabel = document.getElementById('fan-label');
+
+    function setStatus(dotEl, labelEl, isOn, extra = '') {
+      dotEl.classList.toggle('on', isOn);
+      labelEl.textContent = isOn ? `On${extra}` : 'Off';
+    }
+
+    function sendCommand(cmd) {
+      // TODO: Replace fetch target with your ESP32 IP or hostname
+      // Example: fetch('http://192.168.4.1/cmd', { method: 'POST', body: cmd })
+      console.log('Send:', cmd);
+    }
+
+    lightToggle.addEventListener('change', () => {
+      const on = lightToggle.checked;
+      setStatus(lightDot, lightLabel, on);
+      sendCommand(on ? 'K1ON' : 'K1OFF');
+    });
+
+    fanToggle.addEventListener('change', () => {
+      const on = fanToggle.checked;
+      setStatus(fanDot, fanLabel, on, on ? ` @ ${fanSpeed.value}` : '');
+      sendCommand(on ? 'K2ON' : 'K2OFF');
+    });
+
+    fanSpeed.addEventListener('input', () => {
+      const on = fanToggle.checked;
+      setStatus(fanDot, fanLabel, on, on ? ` @ ${fanSpeed.value}` : '');
+      sendCommand(`K2B:${fanSpeed.value}`);
+    });
+  </script>
+</body>
+</html>
