@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Home Control</title>
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .container {
+      max-width: 500px;
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 30px;
+    }
+    
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .logo img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    
+    .logo-placeholder {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+    
+    .control-card {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .icon {
+      font-size: 24px;
+      margin-right: 10px;
+    }
+    
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+    
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 34px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    
+    .speed-control {
+      margin-top: 20px;
+    }
+    
+    .speed-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .speed-value {
+      font-weight: bold;
+      color: #667eea;
+      font-size: 18px;
+    }
+    
+    .speed-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #ddd;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .speed-slider::-moz-range-thumb {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .status {
+      text-align: center;
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #e3f2fd;
+      color: #1976d2;
+      font-size: 14px;
+    }
+    
+    .config-section {
+      margin-top: 20px;
+      padding: 20px;
+      background: #fff3e0;
+      border-radius: 10px;
+      border: 2px dashed #ff9800;
+    }
+    
+    .config-title {
+      font-weight: 600;
+      color: #ff6f00;
+      margin-bottom: 10px;
+    }
+    
+    .config-input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 2px solid #ff9800;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .config-btn {
+      width: 100%;
+      padding: 12px;
+      background: #ff9800;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    
+    .config-btn:hover {
+      background: #f57c00;
+    }
+    
+    .config-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Logo Section -->
+    <div class="logo">
+      <!-- Replace with your logo: <img src="your-logo.png" alt="Logo"> -->
+      <div class="logo-placeholder">🏠</div>
+    </div>
+    
+    <h1>Smart Home</h1>
+    <p class="subtitle">Control your home from anywhere</p>
+    
+    <!-- Configuration Section (Hidden after setup) -->
+    <div class="config-section" id="configSection">
+      <div class="config-title">⚙️ Bot Configuration</div>
+      <input type="text" 
+             id="botToken" 
+             class="config-input" 
+             placeholder="Enter Telegram Bot Token"
+             value="">
+      <input type="text" 
+             id="chatId" 
+             class="config-input" 
+             placeholder="Enter Your Chat ID"
+             value="">
+      <button class="config-btn" onclick="saveConfig()">Save & Connect</button>
+      <p style="font-size: 12px; color: #666; margin-top: 10px;">
+        Get token from @BotFather, Chat ID from @userinfobot
+      </p>
+    </div>
+    
+    <!-- Control Section (Shown after setup) -->
+    <div id="controlSection" style="display: none;">
+      <!-- LIGHT CONTROL -->
+      <div class="control-card">
+        <div class="card-header">
+          <span class="card-title"><span class="icon">💡</span>Light</span>
+          <label class="switch">
+            <input type="checkbox" id="lightSwitch" onchange="toggleLight()">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- FAN CONTROL -->
+      <div class="control-card">
+        <div class="card-header">
+          <span class="card-title"><span class="icon">🌀</span>Fan</span>
+          <label class="switch">
+            <input type="checkbox" id="fanSwitch" onchange="toggleFan()">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="speed-control">
+          <div class="speed-label">
+            <span>Speed</span>
+            <span class="speed-value" id="speedValue">0%</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" 
+                 class="speed-slider" id="speedSlider" 
+                 oninput="updateSpeed(this.value)">
+        </div>
+      </div>
+
+      <div class="status" id="status">Ready to control</div>
+      
+      <button class="config-btn" onclick="showConfig()" style="margin-top: 15px;">
+        ⚙️ Change Settings
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let BOT_TOKEN = '';
+    let CHAT_ID = '';
+
+    // Load saved config on page load
+    window.onload = function() {
+      const savedToken = localStorage.getItem('botToken');
+      const savedChatId = localStorage.getItem('chatId');
+      
+      if (savedToken && savedChatId) {
+        BOT_TOKEN = savedToken;
+        CHAT_ID = savedChatId;
+        document.getElementById('configSection').style.display = 'none';
+        document.getElementById('controlSection').style.display = 'block';
+      }
+    };
+
+    function saveConfig() {
+      const token = document.getElementById('botToken').value.trim();
+      const chatId = document.getElementById('chatId').value.trim();
+      
+      if (!token || !chatId) {
+        alert('Please enter both Bot Token and Chat ID');
+        return;
+      }
+      
+      BOT_TOKEN = token;
+      CHAT_ID = chatId;
+      
+      localStorage.setItem('botToken', token);
+      localStorage.setItem('chatId', chatId);
+      
+      document.getElementById('configSection').style.display = 'none';
+      document.getElementById('controlSection').style.display = 'block';
+      
+      updateStatus('✅ Connected! Ready to control');
+    }
+
+    function showConfig() {
+      document.getElementById('botToken').value = BOT_TOKEN;
+      document.getElementById('chatId').value = CHAT_ID;
+      document.getElementById('configSection').style.display = 'block';
+      document.getElementById('controlSection').style.display = 'none';
+    }
+
+    function sendTelegramCommand(command) {
+      const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+      
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: command
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.ok) {
+          console.log('Command sent:', command);
+        } else {
+          updateStatus('❌ Error: ' + (data.description || 'Failed to send'));
+        }
+      })
+      .catch(error => {
+        updateStatus('❌ Connection error');
+        console.error('Error:', error);
+      });
+    }
+
+    function updateStatus(message) {
+      document.getElementById('status').textContent = message;
+    }
+
+    function toggleLight() {
+      const isOn = document.getElementById('lightSwitch').checked;
+      const command = isOn ? 'LIGHT:ON' : 'LIGHT:OFF';
+      sendTelegramCommand(command);
+      updateStatus(`💡 Light ${isOn ? 'ON' : 'OFF'}`);
+    }
+
+    function toggleFan() {
+      const isOn = document.getElementById('fanSwitch').checked;
+      const command = isOn ? 'FAN:ON' : 'FAN:OFF';
+      sendTelegramCommand(command);
+      updateStatus(`🌀 Fan ${isOn ? 'ON' : 'OFF'}`);
+      
+      if (!isOn) {
+        document.getElementById('speedSlider').value = 0;
+        document.getElementById('speedValue').textContent = '0%';
+      }
+    }
+
+    function updateSpeed(value) {
+      document.getElementById('speedValue').textContent = value + '%';
+      
+      if (value > 0) {
+        document.getElementById('fanSwitch').checked = true;
+      }
+      
+      sendTelegramCommand(`SPEED:${value}`);
+      updateStatus(`⚡ Fan speed ${value}%`);
+    }
+  </script>
+</body>
+</html>

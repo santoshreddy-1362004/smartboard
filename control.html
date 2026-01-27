@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Home Control</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+    .control-card {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 34px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    .speed-control {
+      margin-top: 20px;
+    }
+    .speed-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+    .speed-value {
+      font-weight: bold;
+      color: #667eea;
+      font-size: 18px;
+    }
+    .speed-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #ddd;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .speed-slider::-moz-range-thumb {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .status {
+      text-align: center;
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #e3f2fd;
+      color: #1976d2;
+      font-size: 14px;
+    }
+    .icon {
+      font-size: 24px;
+      margin-right: 10px;
+    }
+    .ip-input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      border: 2px solid #667eea;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏠 Smart Home Control</h1>
+    
+    <!-- ESP32 IP Input (for standalone HTML file) -->
+    <input type="text" id="espIP" class="ip-input" 
+           placeholder="Enter ESP32 IP (e.g., 192.168.1.100)" 
+           value="192.168.1.100">
+    
+    <!-- LIGHT CONTROL -->
+    <div class="control-card">
+      <div class="card-header">
+        <span class="card-title"><span class="icon">💡</span>Light</span>
+        <label class="switch">
+          <input type="checkbox" id="lightSwitch" onchange="toggleLight()">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- FAN CONTROL -->
+    <div class="control-card">
+      <div class="card-header">
+        <span class="card-title"><span class="icon">🌀</span>Fan</span>
+        <label class="switch">
+          <input type="checkbox" id="fanSwitch" onchange="toggleFan()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="speed-control">
+        <div class="speed-label">
+          <span>Speed</span>
+          <span class="speed-value" id="speedValue">0%</span>
+        </div>
+        <input type="range" min="0" max="100" value="0" 
+               class="speed-slider" id="speedSlider" 
+               oninput="updateSpeed(this.value)">
+      </div>
+    </div>
+
+    <div class="status" id="status">Ready - Enter ESP32 IP above</div>
+  </div>
+
+  <script>
+    function getESP32IP() {
+      return document.getElementById('espIP').value;
+    }
+
+    function toggleLight() {
+      const isOn = document.getElementById('lightSwitch').checked;
+      const cmd = isOn ? 'on' : 'off';
+      const ip = getESP32IP();
+      
+      fetch(`http://${ip}/light?state=${cmd}`)
+        .then(response => response.text())
+        .then(data => {
+          document.getElementById('status').textContent = 
+            `💡 Light turned ${isOn ? 'ON' : 'OFF'}`;
+        })
+        .catch(err => {
+          document.getElementById('status').textContent = 
+            '❌ Connection failed. Check IP address and network.';
+          console.error(err);
+        });
+    }
+
+    function toggleFan() {
+      const isOn = document.getElementById('fanSwitch').checked;
+      const cmd = isOn ? 'on' : 'off';
+      const ip = getESP32IP();
+      
+      fetch(`http://${ip}/fan?state=${cmd}`)
+        .then(response => response.text())
+        .then(data => {
+          document.getElementById('status').textContent = 
+            `🌀 Fan turned ${isOn ? 'ON' : 'OFF'}`;
+          
+          // If turning off, reset slider
+          if (!isOn) {
+            document.getElementById('speedSlider').value = 0;
+            document.getElementById('speedValue').textContent = '0%';
+          }
+        })
+        .catch(err => {
+          document.getElementById('status').textContent = 
+            '❌ Connection failed. Check IP address and network.';
+          console.error(err);
+        });
+    }
+
+    function updateSpeed(value) {
+      document.getElementById('speedValue').textContent = value + '%';
+      const ip = getESP32IP();
+      
+      // Auto-turn on fan if slider moved
+      if (value > 0) {
+        document.getElementById('fanSwitch').checked = true;
+      }
+      
+      fetch(`http://${ip}/fan?speed=${value}`)
+        .then(response => response.text())
+        .then(data => {
+          document.getElementById('status').textContent = 
+            `🌀 Fan speed set to ${value}%`;
+        })
+        .catch(err => {
+          document.getElementById('status').textContent = 
+            '❌ Connection failed. Check IP address and network.';
+          console.error(err);
+        });
+    }
+
+    // Optional: Load last used IP from localStorage
+    window.onload = function() {
+      const savedIP = localStorage.getItem('esp32IP');
+      if (savedIP) {
+        document.getElementById('espIP').value = savedIP;
+      }
+      
+      document.getElementById('espIP').addEventListener('change', function() {
+        localStorage.setItem('esp32IP', this.value);
+      });
+    };
+  </script>
+</body>
+</html>
