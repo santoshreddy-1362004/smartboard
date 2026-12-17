@@ -1,5 +1,9 @@
 # ESP32 Smart Board Automation
 
+> **Working prototype:** this repository contains the tested hardware and software prototype shown below.
+
+![ESP32 smart switching board prototype](public/image.png)
+
 An ESP32-based smart home controller for switching a light and controlling a fan over WiFi. The device creates its own access point, serves a responsive web interface, and uses relay control plus zero-cross triac dimming for AC fan speed adjustment.
 
 ## Features
@@ -77,11 +81,10 @@ The fan slider uses a simple mapping from web input to triac timing:
 ## File Structure
 
 - `esp32_wifi_dimmer.ino` - Main ESP32 firmware with web server and AC load control
-- `control.html` - Standalone browser UI for controlling the ESP32
-- `index.html` - Main project UI page
-- `webapp/index.html` - Alternative web interface variant
-- `SETUP_GUIDE.md` - Detailed setup and wiring guide
-- `TELEGRAM_SETUP.md` - Optional Telegram bot notes
+- `control.html` - Standalone browser UI for controlling an ESP32 from another device
+- `index.html` - Alternate UI; its send-command function is currently a placeholder
+
+`SETUP_GUIDE.md` is kept locally for detailed setup and wiring instructions and is intentionally excluded from Git/GitHub.
 
 ## Setup
 
@@ -101,7 +104,11 @@ The built-in page provides:
 - A fan speed slider from `0` to `100`
 - A live status message after each command
 
-If you use `control.html` separately, enter the ESP32 IP address in the input field before sending commands.
+### Standalone control page
+
+`control.html` is useful when you want to open the control UI separately from the ESP32 firmware rather than using the page built into `esp32_wifi_dimmer.ino`. Open it in a browser, enter the ESP32 IP address, and use the light, fan, and speed controls. It sends requests to the ESP32's `/light` and `/fan` endpoints.
+
+If the ESP32 is in access-point mode, the usual address is `192.168.4.1`.
 
 ## Skills Demonstrated
 
